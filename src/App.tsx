@@ -14,10 +14,13 @@ import GraphCanvas from './components/GraphCanvas';
 import AlgorithmControls from './components/AlgorithmControls';
 import ExplanationPanel from './components/ExplanationPanel';
 import SampleLoader from './components/SampleLoader';
-import { Network, HelpCircle, AlertCircle, BookOpen } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import GeometryWorkspace from './features/geometry/GeometryWorkspace';
+import { Network, HelpCircle, AlertCircle, BookOpen, Shapes } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export default function App() {
+  const [activeDomain, setActiveDomain] = useState<'graphs' | 'geometry'>('graphs');
+
   // Graph Canvas States initialized to 'Weighted Network' preset
   const initialPreset = PRESETS.weighted;
   const [nodes, setNodes] = useState<Node[]>(initialPreset.graph.nodes);
@@ -230,26 +233,51 @@ export default function App() {
             <Network className="text-indigo-400 w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-slate-100 font-mono">Graph Pathfinders</h1>
-            <p className="text-3xs text-indigo-400/80 font-mono font-medium tracking-wide">Interactive Algorithm Playground</p>
+            <h1 className="text-lg font-bold tracking-tight text-slate-100 font-mono">Interactive Algorithm Visualizer</h1>
+            <p className="text-3xs text-indigo-400/80 font-mono font-medium tracking-wide">Graphs &amp; Computational Geometry</p>
           </div>
         </div>
 
-        {/* Informational help badges */}
-        <div className="flex items-center gap-3">
+        <nav className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 p-1">
+          <button
+            onClick={() => setActiveDomain('graphs')}
+            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              activeDomain === 'graphs'
+                ? 'bg-indigo-500/20 text-indigo-200'
+                : 'text-slate-500 hover:text-slate-200'
+            }`}
+          >
+            <Network size={14} />
+            Graphs
+          </button>
+          <button
+            onClick={() => setActiveDomain('geometry')}
+            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              activeDomain === 'geometry'
+                ? 'bg-cyan-500/20 text-cyan-200'
+                : 'text-slate-500 hover:text-slate-200'
+            }`}
+          >
+            <Shapes size={14} />
+            Geometry
+          </button>
+        </nav>
+
+        <div className="hidden items-center gap-3 lg:flex">
           <div className="text-slate-500 text-3xs font-medium bg-slate-900/60 py-1.5 px-3 rounded-lg border border-slate-800 flex items-center gap-1.5">
             <HelpCircle size={12} className="text-slate-400" />
-            <span>Double-click nodes/edges to delete</span>
+            <span>{activeDomain === 'graphs' ? 'Double-click nodes/edges to delete' : 'Click or drag to create shapes'}</span>
           </div>
           <div className="text-slate-500 text-3xs font-medium bg-slate-900/60 py-1.5 px-3 rounded-lg border border-slate-800 flex items-center gap-1.5">
             <BookOpen size={12} className="text-indigo-400" />
-            <span>Select/Drag to adjust layout</span>
+            <span>Learn by manipulating the canvas</span>
           </div>
         </div>
       </header>
 
       {/* 2. Main Visual Workspace (Single-Screen) */}
-      <main className="flex-1 p-5 md:p-6 lg:p-7 flex flex-col gap-5 overflow-y-auto max-w-7xl mx-auto w-full">
+      {activeDomain === 'graphs' ? (
+        <main className="flex-1 p-5 md:p-6 lg:p-7 flex flex-col gap-5 overflow-y-auto max-w-7xl mx-auto w-full">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -320,11 +348,14 @@ export default function App() {
           />
         </motion.div>
       </main>
+      ) : (
+        <GeometryWorkspace />
+      )}
 
       {/* 3. Humble Footer */}
       <footer className="border-t border-slate-900/60 bg-slate-950 px-6 py-4 text-center">
         <p className="text-3xs text-slate-600 font-mono">
-          Graph Algorithm Visualizer &bull; Built in React with Tailwind & Framer Motion
+          Interactive Algorithm Visualizer &bull; React, TypeScript, Tailwind &amp; Motion
         </p>
       </footer>
     </div>
